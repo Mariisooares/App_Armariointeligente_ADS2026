@@ -10,22 +10,28 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import br.com.oquevestirhoje.app.R
 import br.com.oquevestirhoje.app.modelo.pecasDeExemplo
 import br.com.oquevestirhoje.app.ui.telas.ArmarioTela
+import br.com.oquevestirhoje.app.ui.telas.CadastroTela
 
 object Rotas {
     const val HOJE = "hoje"
     const val ARMARIO = "armario"
+    const val CADASTRO = "cadastro"
 }
 
 @Composable
@@ -34,21 +40,26 @@ fun AppNavegacao() {
     val entrada by navController.currentBackStackEntryAsState()
     val rotaAtual = entrada?.destination?.route
 
+    // Provisório: lista na memória até o banco Room ficar pronto
+    val pecas = remember { mutableStateListOf(*pecasDeExemplo.toTypedArray()) }
+
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = rotaAtual == Rotas.HOJE,
-                    onClick = { irPara(navController, Rotas.HOJE) },
-                    icon = { Icon(painterResource(R.drawable.ic_sol), contentDescription = null) },
-                    label = { Text("Hoje") }
-                )
-                NavigationBarItem(
-                    selected = rotaAtual == Rotas.ARMARIO,
-                    onClick = { irPara(navController, Rotas.ARMARIO) },
-                    icon = { Icon(painterResource(R.drawable.ic_cabide), contentDescription = null) },
-                    label = { Text("Armário") }
-                )
+            if (rotaAtual == Rotas.HOJE || rotaAtual == Rotas.ARMARIO) {
+                NavigationBar {
+                    NavigationBarItem(
+                        selected = rotaAtual == Rotas.HOJE,
+                        onClick = { irPara(navController, Rotas.HOJE) },
+                        icon = { Icon(painterResource(R.drawable.ic_sol), contentDescription = null) },
+                        label = { Text("Hoje") }
+                    )
+                    NavigationBarItem(
+                        selected = rotaAtual == Rotas.ARMARIO,
+                        onClick = { irPara(navController, Rotas.ARMARIO) },
+                        icon = { Icon(painterResource(R.drawable.ic_cabide), contentDescription = null) },
+                        label = { Text("Armário") }
+                    )
+                }
             }
         }
     ) { espaco ->
@@ -58,8 +69,37 @@ fun AppNavegacao() {
             modifier = Modifier.padding(espaco)
         ) {
             composable(Rotas.HOJE) { TelaProvisoria("Tela Hoje") }
+
             composable(Rotas.ARMARIO) {
-                ArmarioTela(pecas = pecasDeExemplo, onNovaPeca = {}, onAbrirPeca = {})
+                ArmarioTela(
+                    pecas = pecas,
+                    onNovaPeca = { navController.navigate(Rotas.CADASTRO) },
+                    onAbrirPeca = { id -> navController.navigate("${Rotas.CADASTRO}?pecaId=$id") }
+                )
+            }
+
+            composable(
+                route = "${Rotas.CADASTRO}?pecaId={pecaId}",
+                arguments = listOf(navArgument("pecaId") {
+                    type = NavType.LongType
+                    defaultValue = 0L
+                })
+            ) { destino ->
+                val pecaId = destino.arguments?.getLong("pecaId") ?: 0L
+                CadastroTela(
+                    peca = pecas.find { it.id == pecaId },
+                    onSalvar = { salva ->
+                        if (salva.id == 0L) {
+                            val proximoId = (pecas.maxOfOrNull { it.id } ?: 0L) + 1
+                            pecas.add(salva.copy(id = proximoId))
+                        } else {
+                            val i = pecas.indexOfFirst { it.id == salva.id }
+                            if (i >= 0) pecas[i] = salva
+                        }
+                        navController.popBackStack()
+                    },
+                    onVoltar = { navController.popBackStack() }
+                )
             }
         }
     }
