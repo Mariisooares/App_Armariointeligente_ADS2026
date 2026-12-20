@@ -27,11 +27,13 @@ import br.com.oquevestirhoje.app.R
 import br.com.oquevestirhoje.app.modelo.pecasDeExemplo
 import br.com.oquevestirhoje.app.ui.telas.ArmarioTela
 import br.com.oquevestirhoje.app.ui.telas.CadastroTela
+import br.com.oquevestirhoje.app.ui.telas.DetalhesTela
 
 object Rotas {
     const val HOJE = "hoje"
     const val ARMARIO = "armario"
     const val CADASTRO = "cadastro"
+    const val DETALHES = "detalhes"
 }
 
 @Composable
@@ -74,7 +76,7 @@ fun AppNavegacao() {
                 ArmarioTela(
                     pecas = pecas,
                     onNovaPeca = { navController.navigate(Rotas.CADASTRO) },
-                    onAbrirPeca = { id -> navController.navigate("${Rotas.CADASTRO}?pecaId=$id") }
+                    onAbrirPeca = { id -> navController.navigate("${Rotas.DETALHES}/$id") }
                 )
             }
 
@@ -100,6 +102,29 @@ fun AppNavegacao() {
                     },
                     onVoltar = { navController.popBackStack() }
                 )
+            }
+
+            composable(
+                route = "${Rotas.DETALHES}/{pecaId}",
+                arguments = listOf(navArgument("pecaId") { type = NavType.LongType })
+            ) { destino ->
+                val pecaId = destino.arguments?.getLong("pecaId") ?: 0L
+                val peca = pecas.find { it.id == pecaId }
+                if (peca != null) {
+                    DetalhesTela(
+                        peca = peca,
+                        onVoltar = { navController.popBackStack() },
+                        onEditar = { navController.navigate("${Rotas.CADASTRO}?pecaId=$pecaId") },
+                        onExcluir = {
+                            pecas.removeAll { it.id == pecaId }
+                            navController.popBackStack()
+                        },
+                        onAlternarLimpeza = {
+                            val i = pecas.indexOfFirst { it.id == pecaId }
+                            if (i >= 0) pecas[i] = peca.copy(limpa = !peca.limpa)
+                        }
+                    )
+                }
             }
         }
     }
