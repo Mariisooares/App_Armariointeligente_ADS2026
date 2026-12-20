@@ -1,5 +1,8 @@
 package br.com.oquevestirhoje.app.modelo
 
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
 enum class TipoPeca(val rotulo: String) {
     BLUSA("Blusa"), CALCA("Calça"), CASACO("Casaco"),
     CALCADO("Calçado"), ACESSORIO("Acessório"), OUTRO("Outro")
@@ -13,7 +16,9 @@ enum class Ocasiao(val rotulo: String) {
     CASUAL("Casual"), TRABALHO("Trabalho"), FESTA("Festa"), ESPORTE("Esporte")
 }
 
+@Entity(tableName = "pecas")
 data class Peca(
+    @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
     val nome: String,
     val tipo: TipoPeca,
