@@ -20,6 +20,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import br.com.oquevestirhoje.app.R
+import br.com.oquevestirhoje.app.modelo.pecasDeExemplo
+import br.com.oquevestirhoje.app.ui.telas.ArmarioTela
 
 object Rotas {
     const val HOJE = "hoje"
@@ -56,7 +58,9 @@ fun AppNavegacao() {
             modifier = Modifier.padding(espaco)
         ) {
             composable(Rotas.HOJE) { TelaProvisoria("Tela Hoje") }
-            composable(Rotas.ARMARIO) { TelaProvisoria("Tela Armário") }
+            composable(Rotas.ARMARIO) {
+                ArmarioTela(pecas = pecasDeExemplo, onNovaPeca = {}, onAbrirPeca = {})
+            }
         }
     }
 }
