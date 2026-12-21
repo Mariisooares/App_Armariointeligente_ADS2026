@@ -10,11 +10,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -24,10 +25,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import br.com.oquevestirhoje.app.R
-import br.com.oquevestirhoje.app.modelo.pecasDeExemplo
+import br.com.oquevestirhoje.app.ArmarioApp
 import br.com.oquevestirhoje.app.ui.telas.ArmarioTela
 import br.com.oquevestirhoje.app.ui.telas.CadastroTela
 import br.com.oquevestirhoje.app.ui.telas.DetalhesTela
+import br.com.oquevestirhoje.app.ui.viewmodels.ArmarioViewModel
+import br.com.oquevestirhoje.app.ui.viewmodels.ArmarioViewModelFactory
+import br.com.oquevestirhoje.app.ui.viewmodels.PecaViewModel
+import br.com.oquevestirhoje.app.ui.viewmodels.PecaViewModelFactory
 
 object Rotas {
     const val HOJE = "hoje"
@@ -41,9 +46,8 @@ fun AppNavegacao() {
     val navController = rememberNavController()
     val entrada by navController.currentBackStackEntryAsState()
     val rotaAtual = entrada?.destination?.route
-
-    // Provisório: lista na memória até o banco Room ficar pronto
-    val pecas = remember { mutableStateListOf(*pecasDeExemplo.toTypedArray()) }
+    val aplicacao = LocalContext.current.applicationContext as ArmarioApp
+    val repositorio = aplicacao.repository
 
     Scaffold(
         bottomBar = {
@@ -73,6 +77,10 @@ fun AppNavegacao() {
             composable(Rotas.HOJE) { TelaProvisoria("Tela Hoje") }
 
             composable(Rotas.ARMARIO) {
+                val armarioViewModel: ArmarioViewModel = viewModel(
+                    factory = ArmarioViewModelFactory(repositorio)
+                )
+                val pecas by armarioViewModel.pecas.collectAsStateWithLifecycle()
                 ArmarioTela(
                     pecas = pecas,
                     onNovaPeca = { navController.navigate(Rotas.CADASTRO) },
@@ -88,20 +96,23 @@ fun AppNavegacao() {
                 })
             ) { destino ->
                 val pecaId = destino.arguments?.getLong("pecaId") ?: 0L
-                CadastroTela(
-                    peca = pecas.find { it.id == pecaId },
-                    onSalvar = { salva ->
-                        if (salva.id == 0L) {
-                            val proximoId = (pecas.maxOfOrNull { it.id } ?: 0L) + 1
-                            pecas.add(salva.copy(id = proximoId))
-                        } else {
-                            val i = pecas.indexOfFirst { it.id == salva.id }
-                            if (i >= 0) pecas[i] = salva
-                        }
-                        navController.popBackStack()
-                    },
-                    onVoltar = { navController.popBackStack() }
+                val pecaViewModel: PecaViewModel = viewModel(
+                    key = "cadastro-$pecaId",
+                    factory = PecaViewModelFactory(repositorio, pecaId)
                 )
+                val pecaCarregada by pecaViewModel.peca.collectAsStateWithLifecycle()
+                val peca = pecaCarregada
+                // Na edição, só mostra o formulário depois que a peça chega do banco
+                if (pecaId == 0L || peca != null) {
+                    CadastroTela(
+                        peca = if (pecaId == 0L) null else peca,
+                        onSalvar = { salva ->
+                            pecaViewModel.salvar(salva)
+                            navController.popBackStack()
+                        },
+                        onVoltar = { navController.popBackStack() }
+                    )
+                }
             }
 
             composable(
@@ -109,19 +120,23 @@ fun AppNavegacao() {
                 arguments = listOf(navArgument("pecaId") { type = NavType.LongType })
             ) { destino ->
                 val pecaId = destino.arguments?.getLong("pecaId") ?: 0L
-                val peca = pecas.find { it.id == pecaId }
+                val pecaViewModel: PecaViewModel = viewModel(
+                    key = "detalhes-$pecaId",
+                    factory = PecaViewModelFactory(repositorio, pecaId)
+                )
+                val pecaCarregada by pecaViewModel.peca.collectAsStateWithLifecycle()
+                val peca = pecaCarregada
                 if (peca != null) {
                     DetalhesTela(
                         peca = peca,
                         onVoltar = { navController.popBackStack() },
                         onEditar = { navController.navigate("${Rotas.CADASTRO}?pecaId=$pecaId") },
                         onExcluir = {
-                            pecas.removeAll { it.id == pecaId }
+                            pecaViewModel.excluir(peca)
                             navController.popBackStack()
                         },
                         onAlternarLimpeza = {
-                            val i = pecas.indexOfFirst { it.id == pecaId }
-                            if (i >= 0) pecas[i] = peca.copy(limpa = !peca.limpa)
+                            pecaViewModel.alternarLimpeza(peca)
                         }
                     )
                 }
