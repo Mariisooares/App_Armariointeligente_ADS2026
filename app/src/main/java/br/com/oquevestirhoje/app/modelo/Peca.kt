@@ -23,7 +23,7 @@ data class Peca(
     val nome: String,
     val tipo: TipoPeca,
     val cor: String,
-    val ocasiao: Ocasiao = Ocasiao.CASUAL,
+    val ocasioes: Set<Ocasiao> = setOf(Ocasiao.CASUAL),
     val climaIdeal: Clima = Clima.QUALQUER,
     val podeChuva: Boolean = false,
     val limpa: Boolean = true,

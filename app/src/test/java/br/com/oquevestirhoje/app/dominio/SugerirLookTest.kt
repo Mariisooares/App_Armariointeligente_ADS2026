@@ -122,7 +122,7 @@ class SugerirLookTest {
             sorteio = sorteio
         )
 
-        assertEquals(Ocasiao.TRABALHO, look.blusa?.ocasiao)
+        assertEquals(setOf(Ocasiao.TRABALHO), look.blusa?.ocasioes)
     }
 
     @Test
@@ -143,6 +143,23 @@ class SugerirLookTest {
         assertTrue(look.avisos.isNotEmpty())
     }
 
+    @Test
+    fun `peca com varias ocasioes aparece em qualquer uma delas`() {
+        val jeans = peca(TipoPeca.CALCA, nome = "Jeans").copy(
+            ocasioes = setOf(Ocasiao.CASUAL, Ocasiao.TRABALHO)
+        )
+
+        val look = sugerirLook(
+            pecas = listOf(jeans),
+            saida = Clima.AMENO,
+            volta = Clima.AMENO,
+            ocasiao = Ocasiao.TRABALHO,
+            chuva = false
+        )
+
+        assertEquals("Jeans", look.calca?.nome)
+    }
+
     private fun peca(
         tipo: TipoPeca,
         nome: String = tipo.rotulo,
@@ -154,7 +171,7 @@ class SugerirLookTest {
         nome = nome,
         tipo = tipo,
         cor = "Fictícia",
-        ocasiao = ocasiao,
+        ocasioes = setOf(ocasiao),
         climaIdeal = clima,
         podeChuva = podeChuva,
         limpa = limpa
