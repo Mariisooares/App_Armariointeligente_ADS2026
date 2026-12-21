@@ -55,7 +55,6 @@ fun sugerirLook(
     if (blusa == null) avisos.add("Nenhuma blusa limpa disponível.")
     if (calca == null) avisos.add("Nenhuma calça limpa disponível.")
     if (calcado == null) avisos.add("Nenhum calçado limpo disponível.")
-    if (acessorio == null) avisos.add("Nenhum acessório limpo disponível.")
     if (incluirCasaco && casaco == null) {
         avisos.add("Nenhum casaco limpo disponível.")
     }
