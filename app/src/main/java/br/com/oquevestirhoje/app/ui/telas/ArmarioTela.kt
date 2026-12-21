@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import br.com.oquevestirhoje.app.dominio.estaEsquecida
 import br.com.oquevestirhoje.app.modelo.Peca
 import br.com.oquevestirhoje.app.modelo.pecasDeExemplo
 import br.com.oquevestirhoje.app.ui.theme.OQueVestirHojeTheme
@@ -19,7 +20,7 @@ import br.com.oquevestirhoje.app.ui.theme.corLimpa
 import br.com.oquevestirhoje.app.ui.theme.corSuja
 
 enum class FiltroArmario(val rotulo: String) {
-    TODAS("Todas"), LIMPAS("Limpas"), SUJAS("Sujas")
+    TODAS("Todas"), LIMPAS("Limpas"), SUJAS("Sujas"), ESQUECIDAS("Esquecidas")
 }
 
 @Composable
@@ -34,6 +35,7 @@ fun ArmarioTela(
         FiltroArmario.TODAS -> pecas
         FiltroArmario.LIMPAS -> pecas.filter { it.limpa }
         FiltroArmario.SUJAS -> pecas.filter { !it.limpa }
+        FiltroArmario.ESQUECIDAS -> pecas.filter { it.estaEsquecida() }
     }
     val limpas = pecas.count { it.limpa }
     val sujas = pecas.size - limpas
@@ -51,17 +53,8 @@ fun ArmarioTela(
                 style = MaterialTheme.typography.bodyMedium
             )
 
-            Row(
-                Modifier.padding(vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                FiltroArmario.entries.forEach { opcao ->
-                    FilterChip(
-                        selected = filtro == opcao,
-                        onClick = { filtro = opcao },
-                        label = { Text(opcao.rotulo) }
-                    )
-                }
+            Box(Modifier.padding(vertical = 12.dp)) {
+                Opcoes(FiltroArmario.entries, filtro, { it.rotulo }) { filtro = it }
             }
 
             if (visiveis.isEmpty()) {

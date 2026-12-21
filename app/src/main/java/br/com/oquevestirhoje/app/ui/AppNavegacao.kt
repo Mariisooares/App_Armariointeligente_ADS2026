@@ -1,7 +1,5 @@
 package br.com.oquevestirhoje.app.ui
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -10,7 +8,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -24,13 +21,16 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import br.com.oquevestirhoje.app.R
 import br.com.oquevestirhoje.app.ArmarioApp
+import br.com.oquevestirhoje.app.R
 import br.com.oquevestirhoje.app.ui.telas.ArmarioTela
 import br.com.oquevestirhoje.app.ui.telas.CadastroTela
 import br.com.oquevestirhoje.app.ui.telas.DetalhesTela
+import br.com.oquevestirhoje.app.ui.telas.HojeTela
 import br.com.oquevestirhoje.app.ui.viewmodels.ArmarioViewModel
 import br.com.oquevestirhoje.app.ui.viewmodels.ArmarioViewModelFactory
+import br.com.oquevestirhoje.app.ui.viewmodels.HojeViewModel
+import br.com.oquevestirhoje.app.ui.viewmodels.HojeViewModelFactory
 import br.com.oquevestirhoje.app.ui.viewmodels.PecaViewModel
 import br.com.oquevestirhoje.app.ui.viewmodels.PecaViewModelFactory
 
@@ -74,7 +74,19 @@ fun AppNavegacao() {
             startDestination = Rotas.HOJE,
             modifier = Modifier.padding(espaco)
         ) {
-            composable(Rotas.HOJE) { TelaProvisoria("Tela Hoje") }
+            composable(Rotas.HOJE) {
+                val hojeViewModel: HojeViewModel = viewModel(
+                    factory = HojeViewModelFactory(repositorio)
+                )
+                val look by hojeViewModel.look.collectAsStateWithLifecycle()
+                HojeTela(
+                    look = look,
+                    onSugerir = { saida, volta, ocasiao, chuva ->
+                        hojeViewModel.sugerir(saida, volta, ocasiao, chuva)
+                    },
+                    onUsarLook = { hojeViewModel.usarLook() }
+                )
+            }
 
             composable(Rotas.ARMARIO) {
                 val armarioViewModel: ArmarioViewModel = viewModel(
@@ -135,9 +147,7 @@ fun AppNavegacao() {
                             pecaViewModel.excluir(peca)
                             navController.popBackStack()
                         },
-                        onAlternarLimpeza = {
-                            pecaViewModel.alternarLimpeza(peca)
-                        }
+                        onAlternarLimpeza = { pecaViewModel.alternarLimpeza(peca) }
                     )
                 }
             }
@@ -150,12 +160,5 @@ private fun irPara(navController: NavController, rota: String) {
         popUpTo(navController.graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true
         restoreState = true
-    }
-}
-
-@Composable
-private fun TelaProvisoria(texto: String) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(texto)
     }
 }

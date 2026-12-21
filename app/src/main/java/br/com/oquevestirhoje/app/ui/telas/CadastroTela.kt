@@ -109,7 +109,7 @@ fun CadastroTela(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun <T> Opcoes(
+fun <T> Opcoes(
     opcoes: List<T>,
     selecionada: T,
     rotulo: (T) -> String,
