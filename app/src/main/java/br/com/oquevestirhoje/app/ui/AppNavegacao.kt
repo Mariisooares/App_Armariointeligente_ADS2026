@@ -100,15 +100,19 @@ fun AppNavegacao() {
                     key = "cadastro-$pecaId",
                     factory = PecaViewModelFactory(repositorio, pecaId)
                 )
-                val peca by pecaViewModel.peca.collectAsStateWithLifecycle()
-                CadastroTela(
-                    peca = if (pecaId == 0L) null else peca,
-                    onSalvar = { salva ->
-                        pecaViewModel.salvar(salva)
-                        navController.popBackStack()
-                    },
-                    onVoltar = { navController.popBackStack() }
-                )
+                val pecaCarregada by pecaViewModel.peca.collectAsStateWithLifecycle()
+                val peca = pecaCarregada
+                // Na edição, só mostra o formulário depois que a peça chega do banco
+                if (pecaId == 0L || peca != null) {
+                    CadastroTela(
+                        peca = if (pecaId == 0L) null else peca,
+                        onSalvar = { salva ->
+                            pecaViewModel.salvar(salva)
+                            navController.popBackStack()
+                        },
+                        onVoltar = { navController.popBackStack() }
+                    )
+                }
             }
 
             composable(
@@ -120,7 +124,8 @@ fun AppNavegacao() {
                     key = "detalhes-$pecaId",
                     factory = PecaViewModelFactory(repositorio, pecaId)
                 )
-                val peca by pecaViewModel.peca.collectAsStateWithLifecycle()
+                val pecaCarregada by pecaViewModel.peca.collectAsStateWithLifecycle()
+                val peca = pecaCarregada
                 if (peca != null) {
                     DetalhesTela(
                         peca = peca,
