@@ -16,6 +16,7 @@ import br.com.oquevestirhoje.app.modelo.Look
 import br.com.oquevestirhoje.app.modelo.Ocasiao
 import br.com.oquevestirhoje.app.modelo.Peca
 import br.com.oquevestirhoje.app.modelo.pecasDeExemplo
+import br.com.oquevestirhoje.app.ui.componentes.FotoPeca
 import br.com.oquevestirhoje.app.ui.theme.OQueVestirHojeTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -147,6 +148,13 @@ private fun CartaoItemLook(rotulo: String, peca: Peca) {
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+
+            val foto = peca.fotoCaminho
+            if (foto != null) {
+                FotoPeca(foto, Modifier.size(44.dp))
+                Spacer(Modifier.width(12.dp))
+            }
+
             Column {
                 Text(peca.nome, style = MaterialTheme.typography.titleMedium)
                 Text(peca.cor, style = MaterialTheme.typography.bodySmall)

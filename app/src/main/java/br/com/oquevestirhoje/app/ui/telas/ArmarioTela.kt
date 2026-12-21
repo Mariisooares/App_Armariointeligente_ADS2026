@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import br.com.oquevestirhoje.app.dominio.estaEsquecida
 import br.com.oquevestirhoje.app.modelo.Peca
 import br.com.oquevestirhoje.app.modelo.pecasDeExemplo
+import br.com.oquevestirhoje.app.ui.componentes.FotoPeca
 import br.com.oquevestirhoje.app.ui.theme.OQueVestirHojeTheme
 import br.com.oquevestirhoje.app.ui.theme.corLimpa
 import br.com.oquevestirhoje.app.ui.theme.corSuja
@@ -84,6 +85,11 @@ fun ArmarioTela(
 private fun CartaoPeca(peca: Peca, onClick: () -> Unit) {
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            val foto = peca.fotoCaminho
+            if (foto != null) {
+                FotoPeca(foto, Modifier.size(56.dp))
+                Spacer(Modifier.width(12.dp))
+            }
             Column(Modifier.weight(1f)) {
                 Text(peca.nome, style = MaterialTheme.typography.titleMedium)
                 Text("${peca.tipo.rotulo} · ${peca.cor}", style = MaterialTheme.typography.bodySmall)

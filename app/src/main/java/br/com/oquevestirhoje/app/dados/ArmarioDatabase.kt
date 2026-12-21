@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import br.com.oquevestirhoje.app.modelo.Peca
 
-@Database(entities = [Peca::class], version = 2, exportSchema = false)
+@Database(entities = [Peca::class], version = 3, exportSchema = false)
 @TypeConverters(Converters::class)
 abstract class ArmarioDatabase : RoomDatabase() {
     abstract fun pecaDao(): PecaDao

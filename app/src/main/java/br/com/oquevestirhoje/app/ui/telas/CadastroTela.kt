@@ -16,6 +16,17 @@ import br.com.oquevestirhoje.app.modelo.Ocasiao
 import br.com.oquevestirhoje.app.modelo.Peca
 import br.com.oquevestirhoje.app.modelo.TipoPeca
 import br.com.oquevestirhoje.app.ui.theme.OQueVestirHojeTheme
+import android.content.Context
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import br.com.oquevestirhoje.app.ui.componentes.FotoPeca
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 
 @Composable
 fun CadastroTela(
@@ -30,6 +41,26 @@ fun CadastroTela(
     var clima by rememberSaveable { mutableStateOf(peca?.climaIdeal ?: Clima.QUALQUER) }
     var podeChuva by rememberSaveable { mutableStateOf(peca?.podeChuva ?: false) }
     var tentouSalvar by rememberSaveable { mutableStateOf(false) }
+    var fotoCaminho by rememberSaveable { mutableStateOf(peca?.fotoCaminho) }
+    var erroFoto by remember { mutableStateOf<String?>(null) }
+    val contexto = LocalContext.current
+    val escopo = rememberCoroutineScope()
+
+    val escolherFoto = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            escopo.launch {
+                val caminho = copiarFotoParaApp(contexto, uri)
+                if (caminho != null) {
+                    fotoCaminho = caminho
+                    erroFoto = null
+                } else {
+                    erroFoto = "Não consegui carregar essa foto. Tente outra."
+                }
+            }
+        }
+    }
 
     val erroNome = if (tentouSalvar && nome.isBlank()) "Informe o nome da peça" else null
     val erroCor = if (tentouSalvar && cor.isBlank()) "Informe a cor da peça" else null
@@ -49,6 +80,28 @@ fun CadastroTela(
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
+
+        val foto = fotoCaminho
+        if (foto != null) {
+            FotoPeca(foto, Modifier.fillMaxWidth().height(200.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = { escolherFoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    modifier = Modifier.weight(1f)
+                ) { Text("Trocar foto") }
+                TextButton(onClick = { fotoCaminho = null }, modifier = Modifier.weight(1f)) {
+                    Text("Remover foto")
+                }
+            }
+        } else {
+            OutlinedButton(
+                onClick = { escolherFoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Escolher foto da galeria") }
+        }
+        if (erroFoto != null) {
+            Text(erroFoto!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        }
 
         OutlinedTextField(
             value = nome,
@@ -109,7 +162,8 @@ fun CadastroTela(
                             tipo = tipo,
                             ocasioes = ocasioes,
                             climaIdeal = clima,
-                            podeChuva = podeChuva
+                            podeChuva = podeChuva,
+                            fotoCaminho = fotoCaminho
                         )
                     )
                 }
@@ -139,6 +193,19 @@ fun <T> Opcoes(
         }
     }
 }
+
+private suspend fun copiarFotoParaApp(contexto: Context, uri: Uri): String? =
+    withContext(Dispatchers.IO) {
+        try {
+            val pasta = File(contexto.filesDir, "fotos").apply { mkdirs() }
+            val destino = File(pasta, "peca_${System.currentTimeMillis()}.jpg")
+            val entrada = contexto.contentResolver.openInputStream(uri) ?: return@withContext null
+            entrada.use { origem -> destino.outputStream().use { origem.copyTo(it) } }
+            destino.absolutePath
+        } catch (e: Exception) {
+            null
+        }
+    }
 
 @Preview(showBackground = true)
 @Composable
