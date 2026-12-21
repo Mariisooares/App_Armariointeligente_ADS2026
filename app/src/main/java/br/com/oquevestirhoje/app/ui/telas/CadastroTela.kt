@@ -21,8 +21,10 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.platform.LocalContext
 import br.com.oquevestirhoje.app.ui.componentes.FotoPeca
+import br.com.oquevestirhoje.app.ui.componentes.coresDoChip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -134,7 +136,9 @@ fun CadastroTela(
                     onClick = {
                         ocasioes = if (opcao in ocasioes) ocasioes - opcao else ocasioes + opcao
                     },
-                    label = { Text(opcao.rotulo) }
+                    label = { Text(opcao.rotulo) },
+                    shape = CircleShape,
+                    colors = coresDoChip()
                 )
             }
         }
@@ -175,7 +179,6 @@ fun CadastroTela(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun <T> Opcoes(
     opcoes: List<T>,
@@ -188,7 +191,9 @@ fun <T> Opcoes(
             FilterChip(
                 selected = opcao == selecionada,
                 onClick = { onEscolher(opcao) },
-                label = { Text(rotulo(opcao)) }
+                label = { Text(rotulo(opcao)) },
+                shape = CircleShape,
+                colors = coresDoChip()
             )
         }
     }
