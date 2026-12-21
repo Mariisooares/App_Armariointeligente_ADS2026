@@ -2,17 +2,20 @@ package br.com.oquevestirhoje.app.ui.telas
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import br.com.oquevestirhoje.app.modelo.Peca
 import br.com.oquevestirhoje.app.modelo.pecasDeExemplo
-import br.com.oquevestirhoje.app.ui.componentes.FotoPeca
+import br.com.oquevestirhoje.app.ui.componentes.VisualPeca
+import br.com.oquevestirhoje.app.ui.componentes.bordaCartao
 import br.com.oquevestirhoje.app.ui.theme.OQueVestirHojeTheme
 import java.time.Instant
 import java.time.ZoneId
@@ -37,22 +40,22 @@ fun DetalhesTela(
     ) {
         TextButton(onClick = onVoltar) { Text("← Voltar") }
 
-        Text(
-            peca.nome,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
+        Text(peca.nome, style = MaterialTheme.typography.headlineMedium)
+
+        VisualPeca(
+            peca,
+            Modifier
+                .fillMaxWidth()
+                .height(220.dp)
+                .clip(RoundedCornerShape(12.dp)),
+            tamanhoIcone = 72.dp
         )
 
-        val foto = peca.fotoCaminho
-        if (foto != null) {
-            FotoPeca(foto, Modifier.fillMaxWidth().height(240.dp))
-        }
-
-        Card(Modifier.fillMaxWidth()) {
+        Card(Modifier.fillMaxWidth(), border = bordaCartao()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Linha("Tipo", peca.tipo.rotulo)
                 Linha("Cor", peca.cor)
-                Linha("Ocasiões", peca.ocasioes.joinToString(", ") {it.rotulo})
+                Linha("Ocasiões", peca.ocasioes.sortedBy { it.ordinal }.joinToString(", ") { it.rotulo })
                 Linha("Clima ideal", peca.climaIdeal.rotulo)
                 Linha("Serve para chuva", if (peca.podeChuva) "Sim" else "Não")
                 Linha("Estado", if (peca.limpa) "Limpa" else "Suja")

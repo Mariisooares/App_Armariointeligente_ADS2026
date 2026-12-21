@@ -56,7 +56,7 @@ fun sugerirLook(
     if (calca == null) avisos.add("Nenhuma calça limpa disponível.")
     if (calcado == null) avisos.add("Nenhum calçado limpo disponível.")
     if (incluirCasaco && casaco == null) {
-        avisos.add("Nenhum casaco limpo disponível.")
+        avisos.add("${saida.rotulo} de manhã e ${volta.rotulo.lowercase()} à tarde. Use casaco para a parte mais fria do dia.")
     }
 
     return Look(
