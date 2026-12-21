@@ -46,7 +46,7 @@ fun DetalhesTela(
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Linha("Tipo", peca.tipo.rotulo)
                 Linha("Cor", peca.cor)
-                Linha("Ocasião", peca.ocasiao.rotulo)
+                Linha("Ocasiões", peca.ocasioes.joinToString(", ") {it.rotulo})
                 Linha("Clima ideal", peca.climaIdeal.rotulo)
                 Linha("Serve para chuva", if (peca.podeChuva) "Sim" else "Não")
                 Linha("Estado", if (peca.limpa) "Limpa" else "Suja")

@@ -26,13 +26,14 @@ fun CadastroTela(
     var nome by rememberSaveable { mutableStateOf(peca?.nome ?: "") }
     var cor by rememberSaveable { mutableStateOf(peca?.cor ?: "") }
     var tipo by rememberSaveable { mutableStateOf(peca?.tipo ?: TipoPeca.BLUSA) }
-    var ocasiao by rememberSaveable { mutableStateOf(peca?.ocasiao ?: Ocasiao.CASUAL) }
+    var ocasioes by rememberSaveable { mutableStateOf(peca?.ocasioes ?: setOf(Ocasiao.CASUAL)) }
     var clima by rememberSaveable { mutableStateOf(peca?.climaIdeal ?: Clima.QUALQUER) }
     var podeChuva by rememberSaveable { mutableStateOf(peca?.podeChuva ?: false) }
     var tentouSalvar by rememberSaveable { mutableStateOf(false) }
 
     val erroNome = if (tentouSalvar && nome.isBlank()) "Informe o nome da peça" else null
     val erroCor = if (tentouSalvar && cor.isBlank()) "Informe a cor da peça" else null
+    val erroOcasiao = if (tentouSalvar && ocasioes.isEmpty()) "Escolha pelo menos uma ocasião" else null
 
     Column(
         Modifier
@@ -72,8 +73,21 @@ fun CadastroTela(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Text("Ocasião", style = MaterialTheme.typography.labelLarge)
-        Opcoes(Ocasiao.entries, ocasiao, { it.rotulo }) { ocasiao = it }
+        Text("Ocasião (pode escolher mais de uma)", style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Ocasiao.entries.forEach { opcao ->
+                FilterChip(
+                    selected = opcao in ocasioes,
+                    onClick = {
+                        ocasioes = if (opcao in ocasioes) ocasioes - opcao else ocasioes + opcao
+                    },
+                    label = { Text(opcao.rotulo) }
+                )
+            }
+        }
+        if (erroOcasiao != null) {
+            Text(erroOcasiao, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        }
 
         Text("Clima ideal", style = MaterialTheme.typography.labelLarge)
         Opcoes(Clima.entries, clima, { it.rotulo }) { clima = it }
@@ -86,14 +100,14 @@ fun CadastroTela(
         Button(
             onClick = {
                 tentouSalvar = true
-                if (nome.isNotBlank() && cor.isNotBlank()) {
+                if (nome.isNotBlank() && cor.isNotBlank() && ocasioes.isNotEmpty()) {
                     val base = peca ?: Peca(nome = "", tipo = tipo, cor = "")
                     onSalvar(
                         base.copy(
                             nome = nome.trim(),
                             cor = cor.trim(),
                             tipo = tipo,
-                            ocasiao = ocasiao,
+                            ocasioes = ocasioes,
                             climaIdeal = clima,
                             podeChuva = podeChuva
                         )

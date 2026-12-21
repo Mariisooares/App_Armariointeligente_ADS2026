@@ -19,7 +19,7 @@ fun sugerirLook(
     val elegiveis = if (ocasiao == null) {
         limpas
     } else {
-        limpas.filter { it.ocasiao == ocasiao }
+        limpas.filter { ocasiao in it.ocasioes }
     }
 
     val maisQuente = maxOf(saida, volta)

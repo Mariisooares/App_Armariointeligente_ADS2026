@@ -19,8 +19,10 @@ class Converters {
     fun textoParaClima(texto: String): Clima = Clima.valueOf(texto)
 
     @TypeConverter
-    fun ocasiaoParaTexto(ocasiao: Ocasiao): String = ocasiao.name
+    fun ocasioesParaTexto(ocasioes: Set<Ocasiao>): String =
+        ocasioes.joinToString(",") { it.name }
 
     @TypeConverter
-    fun textoParaOcasiao(texto: String): Ocasiao = Ocasiao.valueOf(texto)
+    fun textoParaOcasioes(texto: String): Set<Ocasiao> =
+        texto.split(",").filter { it.isNotBlank() }.map { Ocasiao.valueOf(it) }.toSet()
 }

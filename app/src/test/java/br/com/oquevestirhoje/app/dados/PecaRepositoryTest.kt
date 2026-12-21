@@ -38,7 +38,7 @@ class PecaRepositoryTest {
         nome = tipo.rotulo,
         tipo = tipo,
         cor = "Fictícia",
-        ocasiao = Ocasiao.CASUAL,
+        ocasioes = setOf(Ocasiao.CASUAL),
         climaIdeal = Clima.QUALQUER
     )
 

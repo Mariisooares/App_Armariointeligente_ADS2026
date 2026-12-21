@@ -46,7 +46,7 @@ class EsquecidasTest {
         nome = "Peça",
         tipo = TipoPeca.BLUSA,
         cor = "Branca",
-        ocasiao = Ocasiao.CASUAL,
+        ocasioes = setOf(Ocasiao.CASUAL),
         climaIdeal = Clima.QUALQUER,
         criadaEm = criadaEm,
         ultimoUsoEm = ultimoUsoEm
