@@ -12,6 +12,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import br.com.oquevestirhoje.app.modelo.Peca
 import br.com.oquevestirhoje.app.modelo.pecasDeExemplo
+import br.com.oquevestirhoje.app.ui.componentes.FotoPeca
 import br.com.oquevestirhoje.app.ui.theme.OQueVestirHojeTheme
 import java.time.Instant
 import java.time.ZoneId
@@ -41,6 +42,11 @@ fun DetalhesTela(
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
+
+        val foto = peca.fotoCaminho
+        if (foto != null) {
+            FotoPeca(foto, Modifier.fillMaxWidth().height(240.dp))
+        }
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

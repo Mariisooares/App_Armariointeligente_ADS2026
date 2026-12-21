@@ -28,7 +28,8 @@ data class Peca(
     val podeChuva: Boolean = false,
     val limpa: Boolean = true,
     val criadaEm: Long = System.currentTimeMillis(),
-    val ultimoUsoEm: Long? = null
+    val ultimoUsoEm: Long? = null,
+    val fotoCaminho: String? = null
 )
 
 data class Look(
